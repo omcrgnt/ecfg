@@ -202,10 +202,15 @@ func specTypeFromBuildConfigAST(pkg *packages.Package, recv *types.Named, fn *ty
 func receiverMatches(expr ast.Expr, recvName string) bool {
 	switch t := expr.(type) {
 	case *ast.StarExpr:
-		ident, ok := t.X.(*ast.Ident)
-		return ok && ident.Name == recvName
+		return receiverMatches(t.X, recvName)
 	case *ast.Ident:
 		return t.Name == recvName
+	case *ast.IndexExpr:
+		ident, ok := t.X.(*ast.Ident)
+		return ok && ident.Name == recvName
+	case *ast.IndexListExpr:
+		ident, ok := t.X.(*ast.Ident)
+		return ok && ident.Name == recvName
 	default:
 		return false
 	}
